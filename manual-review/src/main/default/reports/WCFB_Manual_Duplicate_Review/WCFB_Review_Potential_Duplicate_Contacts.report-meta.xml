@@ -21,7 +21,7 @@
     <columns>
         <field>Contact.DuplicateRecordItems$CreatedDate</field>
     </columns>
-    <description>Open a group for manual review. Check members, visits and appointments before merging. Refer different households to an administrator.</description>
+    <description>Duplicate items reported in the last 60 days. Open a group to review. Verify household members, visits and appointments before any manual merge. Refer different households to an administrator.</description>
     <format>Summary</format>
     <groupingsDown>
         <dateGranularity>Day</dateGranularity>
@@ -40,6 +40,6 @@
     <showSubTotals>true</showSubTotals>
     <timeFrameFilter>
         <dateColumn>Contact.DuplicateRecordItems$CreatedDate</dateColumn>
-        <interval>INTERVAL_CUSTOM</interval>
+        <interval>INTERVAL_LAST60</interval>
     </timeFrameFilter>
 </Report>

@@ -4,7 +4,7 @@ This standalone Salesforce DX project is deployed separately from the automated 
 
 ## Review workflow
 
-1. Open the weekly email, then follow a group link into Salesforce. The full report shows all visible Contacts with duplicate items grouped by set. It includes contact details that should stay inside Salesforce.
+1. Open the weekly email, then follow a group link into Salesforce. The report shows items reported in the last 60 days grouped by set. It includes contact details that should stay inside Salesforce.
 2. Check names, actual dates of birth, contact details, household membership, visits and appointments. Shared phone numbers or addresses alone cannot establish identity. Independently verify the current records before acting.
 3. For records in the same household, authorized reviewers can use Salesforce Compare and Merge when available. Review the surviving Contact and each conflicting field before confirming. No link in this project performs a merge.
 4. For different households, stop and involve an administrator. Compare every member on both sides. Each person should have a distinct counterpart before treating entire households as duplicates. A partial match could reflect a move or a split family. Check NPSP household consequences, especially when a Contact is the last household member. Use the organization's NPSP Contact Merge process when appropriate.
@@ -21,6 +21,19 @@ The household label is advisory and uses Account IDs. It does not establish whet
 - Create a restricted report folder with developer name WCFB_Manual_Duplicate_Review. Deploy the report type and report. Share the folder directly with the reviewer as Viewer. Confirm the reviewer can run reports and view duplicate record sets.
 - Deploy DHM_ManualReviewDigest and its test. Schedule once as a user in the intended time zone using System.schedule('WCFB Monday Manual Review', '0 0 7 ? * MON', new DHM_ManualReviewDigest(recipientUserId, reportId)). Resolve both IDs in the target org. No recipient address or org-specific IDs are stored here.
 - Confirm Scheduled Jobs shows Monday at 7 am. The digest includes Contact rule sets created during the previous Monday through Sunday with at least two records. It skips empty weeks and inactive recipients. The first 100 groups have direct links. Additional groups remain in the full report. There is no attachment, client name, birthdate, email address or phone number in the notification.
+
+## Rolling scan
+
+After activating the three rules, deploy DHM_RecentContactScan and DHM_RecentContactScanTest separately. The tests use the org's Contact duplicate rules. Run this once as an administrator in the Pacific time zone.
+
+```apex
+DHM_RecentContactScan.launch(Date.today().addDays(-59), Date.today());
+System.schedule('WCFB Sunday Manual Review Scan', '0 0 18 ? * SUN', new DHM_RecentContactScan());
+```
+
+The weekly job compares Contacts created today and the previous 59 local calendar days with visible Contacts of any age. A manual launch accepts inclusive start and end dates. Use the launcher to prevent overlapping scans. The batch uses the three configured active rules in priority order and writes only DuplicateRecordSet and DuplicateRecordItem records. A group indicates potential matches against the source, not proof of identity between all members.
+
+Existing pairs in any visible group are skipped even after that group ages out of the report. Deleting a group or removing its items can make a pair eligible again. The report window is based on item creation, so older Contacts remain available for comparison. The digest only includes new groups from the prior Monday through Sunday. A failed batch can be rerun safely after addressing any Apex Jobs errors. To pause scans, remove the Sunday schedule separately from the Monday email.
 
 ## Operation
 
