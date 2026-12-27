@@ -6,10 +6,14 @@ This standalone Salesforce DX project is deployed separately from the automated 
 
 1. Open the weekly email, then follow a group link into Salesforce. The report shows items reported in the last 60 days grouped by set. It includes contact details that should stay inside Salesforce.
 2. Check names, actual dates of birth, contact details, household membership, visits and appointments. Shared phone numbers or addresses alone cannot establish identity. Independently verify the current records before acting.
-3. For records in the same household, authorized reviewers can use Salesforce Compare and Merge when available. Review the surviving Contact and each conflicting field before confirming. No link in this project performs a merge.
+3. Select Compare on Duplicate Review. Weekly group links open this comparison directly. For verified matches in the same household, Review & Merge opens NPSP Contact Merge in a new tab. Check the selected Contacts, choose the Master Record and review each conflicting field before confirming in NPSP. Refresh Duplicate Review afterward.
 4. For different households, stop and involve an administrator. Compare every member on both sides. Each person should have a distinct counterpart before treating entire households as duplicates. A partial match could reflect a move or a split family. Check NPSP household consequences, especially when a Contact is the last household member. Use the organization's NPSP Contact Merge process when appropriate.
 
+Skip for now moves a group to the bottom until refresh. Not a Duplicate hides the entire group for all reviewers and excludes it from future digests. Show dismissed allows restoration. Changed Contact membership reopens a group. The underlying Salesforce report retains dismissed groups.
+
 The household label is advisory and uses Account IDs. It does not establish whether two households are duplicates or restrict native merge permissions. The automated project's survivor selection, field copying, history objects, delayed Account merge and merge worker do not run here.
+
+Deploy DHM_Review_Decision__c, DHM_GroupReview and its test, DHM_ReviewControls, the page and both permission sets before updating the digest. Reviewers need Viewer or Manager access and read access to household, Contact, Food_Bank_Visit__c and C501_Appointment_Scheduled__c data. The merge handoff requires NPSP and separate merge permissions.
 
 ## First installation
 

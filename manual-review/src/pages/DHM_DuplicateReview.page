@@ -1,4 +1,4 @@
-<apex:page controller="DHM_ReviewPage" lightningStylesheets="true" showHeader="false" sidebar="false" standardStylesheets="false" docType="html-5.0">
+<apex:page controller="DHM_ReviewPage" extensions="DHM_GroupReview" lightningStylesheets="true" showHeader="false" sidebar="false" standardStylesheets="false" docType="html-5.0">
     <apex:slds />
     <div class="slds-scope">
         <main style="max-width:1040px;margin:auto;padding:1.5rem;color:#153457">
@@ -23,19 +23,29 @@
                     <h2 class="slds-text-heading_medium">Last 60 days</h2>
                     <apex:outputLink value="/lightning/r/Report/{!reportId}/view" target="_top" rendered="{!NOT(ISBLANK(reportId))}" styleClass="slds-button slds-button_neutral">Open full report</apex:outputLink>
                 </div>
-                <apex:outputText rendered="{!reviewGroups.size=0}" value="No duplicate groups to review."/>
+                <div id="reviewTools" class="slds-m-bottom_small">
+                    <button type="button" class="slds-button slds-button_neutral" id="refreshReview">Refresh groups</button>
+                    <button type="button" class="slds-button slds-button_neutral" id="toggleDismissed">Show dismissed</button>
+                    <span id="reviewStatus" class="slds-m-left_small" role="status"></span>
+                </div>
                 <apex:outputText rendered="{!reviewGroups.size=100}" value="Showing the 100 newest groups. Open the report for all items."/>
                 <div class="slds-scrollable_x">
                     <table class="slds-table slds-table_cell-buffer slds-table_bordered">
-                        <thead><tr><th>Review group</th><th>Reported</th><th>Contacts</th><th>Match reason</th></tr></thead>
+                        <thead><tr><th>Review group</th><th>Reported</th><th>Contacts</th><th>Match reason</th><th>Action</th></tr></thead>
                         <tbody><apex:repeat value="{!reviewGroups}" var="g">
-                            <tr><td><apex:outputLink target="_top" value="/lightning/r/DuplicateRecordSet/{!g.Id}/view">{!g.Name}</apex:outputLink></td>
+                            <tr data-group="{!g.Id}"><td><apex:outputLink target="_top" value="/lightning/r/DuplicateRecordSet/{!g.Id}/view">{!g.Name}</apex:outputLink></td>
                             <td><apex:outputField value="{!g.CreatedDate}"/></td><td>{!g.RecordCount}</td>
-                            <td>{!CASE(g.DuplicateRule.DeveloperName,'WCFB_Exact_DOB','Exact name and birthdate','WCFB_Fuzzy_DOB','Similar name and same birthdate','FoodBank_Contact_Dup_Rule','Name and phone or email','Review in Salesforce')}</td></tr>
+                            <td>{!CASE(g.DuplicateRule.DeveloperName,'WCFB_Exact_DOB','Exact name and birthdate','WCFB_Fuzzy_DOB','Similar name and same birthdate','FoodBank_Contact_Dup_Rule','Name and phone or email','Review in Salesforce')}</td>
+                            <td><button type="button" aria-expanded="false" class="slds-button slds-button_neutral">Compare</button></td></tr>
                         </apex:repeat></tbody>
                     </table>
                 </div>
             </section>
         </main>
+        <apex:includeScript value="{!$Resource.DHM_ReviewControls}"/>
+        <script>
+            window.startDhmReview('{!JSENCODE(reviewRoot)}','{!JSENCODE(requestedGroup)}','{!JSENCODE(hiddenIds)}',
+                '{!$RemoteAction.DHM_GroupReview.compare}','{!$RemoteAction.DHM_GroupReview.decide}');
+        </script>
     </div>
 </apex:page>

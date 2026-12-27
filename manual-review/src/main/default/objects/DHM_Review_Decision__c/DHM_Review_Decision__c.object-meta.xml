@@ -1,0 +1,9 @@
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <deploymentStatus>Deployed</deploymentStatus>
+    <description>Reversible manual decisions on duplicate groups. No Contact or Account changes.</description>
+    <externalSharingModel>Private</externalSharingModel>
+    <label>Review Decision</label>
+    <nameField><label>Duplicate set ID</label><type>Text</type></nameField>
+    <pluralLabel>Review Decisions</pluralLabel>
+    <sharingModel>Private</sharingModel>
+</CustomObject>

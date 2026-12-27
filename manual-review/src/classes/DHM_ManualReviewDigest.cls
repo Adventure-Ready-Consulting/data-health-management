@@ -14,11 +14,13 @@ public with sharing class DHM_ManualReviewDigest implements Schedulable {
     @TestVisible private void sendForWindow(Date fromDay, Date untilDay) {
         Datetime lower = Datetime.newInstance(fromDay, Time.newInstance(0,0,0,0));
         Datetime upper = Datetime.newInstance(untilDay, Time.newInstance(0,0,0,0));
+        Set<String> hidden = DHM_GroupReview.dismissedIds();
         List<DuplicateRecordSet> groups = [
             SELECT Id, Name, CreatedDate, RecordCount, DuplicateRule.DeveloperName
             FROM DuplicateRecordSet
             WHERE CreatedDate >= :lower AND CreatedDate < :upper
             AND RecordCount > 1 AND DuplicateRule.SobjectType = 'Contact'
+            AND Id NOT IN :hidden
             ORDER BY CreatedDate DESC, Id
         ];
         if (groups.isEmpty()) return;
@@ -105,10 +107,10 @@ public with sharing class DHM_ManualReviewDigest implements Schedulable {
                 households.get(item.Id).size() > 1 ? 'Different households — administrator review' : 'Same household';
             body += '<p style="border-top:1px solid #d4dfe4;padding:12px 0"><b>' +
                 item.Name.escapeHtml4() + ' &mdash; ' + item.RecordCount + ' contacts</b><br/>' +
-                scopeLabel + '<br/>' + reason + '<br/><a href="' + root + 'DuplicateRecordSet/' + item.Id +
-                '/view">Review this group</a></p>';
+                scopeLabel + '<br/>' + reason + '<br/><a href="' + URL.getOrgDomainUrl().toExternalForm() +
+                '/apex/DHM_DuplicateReview?groupId=' + item.Id + '">Compare this group</a></p>';
         }
-        return body + '<p>Check the household, visits and appointments before using Compare and Merge. ' +
+        return body + '<p>Check household members, visits and appointments before opening NPSP Contact Merge. ' +
             'If the households differ or you are unsure, leave the records separate for an administrator.</p></div>';
     }
 }
