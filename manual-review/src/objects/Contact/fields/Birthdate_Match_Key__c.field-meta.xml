@@ -1,0 +1,7 @@
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Birthdate_Match_Key__c</fullName>
+    <description>Restricted duplicate matching key maintained before save. Keep off layouts and out of email.</description>
+    <label>Birthdate Match Key</label>
+    <length>10</length>
+    <type>Text</type>
+</CustomField>

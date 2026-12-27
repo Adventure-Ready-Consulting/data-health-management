@@ -1,0 +1,32 @@
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>65.0</apiVersion>
+    <assignments>
+        <name>SetKey</name>
+        <label>Maintain birthdate key</label>
+        <locationX>180</locationX>
+        <locationY>240</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.Birthdate_Match_Key__c</assignToReference>
+            <operator>Assign</operator>
+            <value><elementReference>MatchKey</elementReference></value>
+        </assignmentItems>
+    </assignments>
+    <description>Maintain a non-unique text key on Contact, excluding the unknown birthdate placeholder.</description>
+    <formulas>
+        <name>MatchKey</name>
+        <dataType>String</dataType>
+        <expression>IF(OR(ISBLANK({!$Record.Birthdate}), {!$Record.Birthdate} &lt;= DATE(1800,1,1)), "", TEXT({!$Record.Birthdate}))</expression>
+    </formulas>
+    <interviewLabel>DHM Birthdate Key {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>DHM Contact Birthdate Key</label>
+    <processType>AutoLaunchedFlow</processType>
+    <start>
+        <locationX>50</locationX>
+        <locationY>0</locationY>
+        <connector><targetReference>SetKey</targetReference></connector>
+        <object>Contact</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <triggerType>RecordBeforeSave</triggerType>
+    </start>
+    <status>Active</status>
+</Flow>
