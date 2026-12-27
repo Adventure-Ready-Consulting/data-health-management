@@ -1,0 +1,4 @@
+<CustomPermission xmlns="http://soap.sforce.com/2006/04/metadata">
+    <isLicensed>false</isLicensed>
+    <label>Manage Duplicate Review Recipients</label>
+</CustomPermission>

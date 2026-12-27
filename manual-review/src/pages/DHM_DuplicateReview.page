@@ -1,0 +1,41 @@
+<apex:page controller="DHM_ReviewPage" lightningStylesheets="true" showHeader="false" sidebar="false" standardStylesheets="false" docType="html-5.0">
+    <apex:slds />
+    <div class="slds-scope">
+        <main style="max-width:1040px;margin:auto;padding:1.5rem;color:#153457">
+            <h1 class="slds-text-heading_large">Duplicate Review</h1>
+            <p class="slds-m-top_x-small slds-m-bottom_medium">Review possible Contact matches before merging. Refer different households to an administrator.</p>
+            <section class="slds-box slds-theme_default slds-m-bottom_medium">
+                <h2 class="slds-text-heading_medium">Weekly email</h2>
+                <p class="slds-m-vertical_x-small">Mondays at 7 AM Pacific when new groups are found. Saving does not send an email or grant report access.</p>
+                <apex:form>
+                    <apex:pageMessages />
+                    <p class="slds-m-vertical_small" style="overflow-wrap:anywhere"><strong>Current recipients </strong><apex:outputText value="{!savedList}"/></p>
+                    <apex:outputPanel rendered="{!canEdit}" layout="block">
+                        <apex:outputLabel for="emails" styleClass="slds-form-element__label" value="Recipient emails"/>
+                        <apex:inputTextarea id="emails" rows="2" value="{!addresses}" styleClass="slds-textarea"/>
+                        <p class="slds-text-body_small slds-m-bottom_small">Separate addresses with commas or semicolons. Remove an address to stop its emails. Each recipient needs their own Salesforce access to open links.</p>
+                        <apex:commandButton value="Save" action="{!save}" styleClass="slds-button slds-button_brand"/>
+                    </apex:outputPanel>
+                </apex:form>
+            </section>
+            <section class="slds-box slds-theme_default">
+                <div class="slds-grid slds-grid_align-spread slds-grid_vertical-align-center slds-m-bottom_small">
+                    <h2 class="slds-text-heading_medium">Last 60 days</h2>
+                    <apex:outputLink value="/lightning/r/Report/{!reportId}/view" target="_top" rendered="{!NOT(ISBLANK(reportId))}" styleClass="slds-button slds-button_neutral">Open full report</apex:outputLink>
+                </div>
+                <apex:outputText rendered="{!reviewGroups.size=0}" value="No duplicate groups to review."/>
+                <apex:outputText rendered="{!reviewGroups.size=100}" value="Showing the 100 newest groups. Open the report for all items."/>
+                <div class="slds-scrollable_x">
+                    <table class="slds-table slds-table_cell-buffer slds-table_bordered">
+                        <thead><tr><th>Review group</th><th>Reported</th><th>Contacts</th><th>Match reason</th></tr></thead>
+                        <tbody><apex:repeat value="{!reviewGroups}" var="g">
+                            <tr><td><apex:outputLink target="_top" value="/lightning/r/DuplicateRecordSet/{!g.Id}/view">{!g.Name}</apex:outputLink></td>
+                            <td><apex:outputField value="{!g.CreatedDate}"/></td><td>{!g.RecordCount}</td>
+                            <td>{!CASE(g.DuplicateRule.DeveloperName,'WCFB_Exact_DOB','Exact name and birthdate','WCFB_Fuzzy_DOB','Similar name and same birthdate','FoodBank_Contact_Dup_Rule','Name and phone or email','Review in Salesforce')}</td></tr>
+                        </apex:repeat></tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+</apex:page>

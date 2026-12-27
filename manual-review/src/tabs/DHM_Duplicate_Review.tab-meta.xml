@@ -1,0 +1,5 @@
+<CustomTab xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label>Duplicate Review</label>
+    <motif>Custom18: Form</motif>
+    <page>DHM_DuplicateReview</page>
+</CustomTab>

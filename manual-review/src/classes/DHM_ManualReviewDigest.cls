@@ -12,8 +12,6 @@ public with sharing class DHM_ManualReviewDigest implements Schedulable {
     }
 
     @TestVisible private void sendForWindow(Date fromDay, Date untilDay) {
-        User recipient = [SELECT Id, IsActive, Email FROM User WHERE Id = :recipientId];
-        if (!recipient.IsActive || String.isBlank(recipient.Email)) return;
         Datetime lower = Datetime.newInstance(fromDay, Time.newInstance(0,0,0,0));
         Datetime upper = Datetime.newInstance(untilDay, Time.newInstance(0,0,0,0));
         List<DuplicateRecordSet> groups = [
@@ -24,7 +22,32 @@ public with sharing class DHM_ManualReviewDigest implements Schedulable {
             ORDER BY CreatedDate DESC, Id
         ];
         if (groups.isEmpty()) return;
-        Messaging.sendEmail(new Messaging.SingleEmailMessage[]{compose(groups, fromDay, untilDay)});
+        List<Messaging.SingleEmailMessage> messages = prepare(groups, fromDay, untilDay);
+        if (!messages.isEmpty()) Messaging.sendEmail(messages);
+    }
+
+    @TestVisible private List<Messaging.SingleEmailMessage> prepare(List<DuplicateRecordSet> groups, Date fromDay, Date untilDay) {
+        List<String> emails = DHM_ReviewPage.currentEmails();
+        List<Messaging.SingleEmailMessage> messages = new List<Messaging.SingleEmailMessage>();
+        Messaging.SingleEmailMessage template = compose(groups, fromDay, untilDay);
+        if (emails.isEmpty()) {
+            // Compatibility for orgs that have not initialized the settings yet.
+            if ([SELECT COUNT() FROM User WHERE Id=:recipientId AND IsActive=true] == 1) messages.add(template);
+            return messages;
+        }
+        Map<String,Id> active = new Map<String,Id>();
+        for (User u : [SELECT Id,Email FROM User WHERE Email IN :emails AND IsActive=true AND UserType='Standard'])
+            active.put(u.Email.toLowerCase(),u.Id);
+        for (String address : emails) {
+            Messaging.SingleEmailMessage message = new Messaging.SingleEmailMessage();
+            if (active.containsKey(address)) message.setTargetObjectId(active.get(address));
+            else message.setToAddresses(new List<String>{address});
+            message.setSaveAsActivity(false);
+            message.setSubject(template.getSubject());
+            message.setHtmlBody(template.getHtmlBody());
+            messages.add(message);
+        }
+        return messages;
     }
 
     @TestVisible private Messaging.SingleEmailMessage compose(List<DuplicateRecordSet> groups, Date fromDay, Date untilDay) {

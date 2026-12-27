@@ -1,0 +1,10 @@
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <deploymentStatus>Deployed</deploymentStatus>
+    <description>Distribution list for manual duplicate review. Edit on the Duplicate Review tab.</description>
+    <enableReports>false</enableReports>
+    <externalSharingModel>Private</externalSharingModel>
+    <label>DHM Review Recipient</label>
+    <nameField><label>Recipient slot</label><type>Text</type></nameField>
+    <pluralLabel>DHM Review Recipients</pluralLabel>
+    <sharingModel>Private</sharingModel>
+</CustomObject>

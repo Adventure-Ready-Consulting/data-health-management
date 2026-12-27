@@ -20,5 +20,13 @@ private class DHM_ManualReviewDigestTest {
         System.assert(html.contains('Report/00O000000000001'));
         System.assert(html.contains('Same first name'));
         System.assert(!html.contains('/merge'));
+        List<DuplicateRecordSet> groups = new List<DuplicateRecordSet>{sample};
+        System.assertEquals(1,digest.prepare(groups,Date.today().addDays(-7),Date.today()).size());
+        insert new List<DHM_Review_Recipient__c>{
+            new DHM_Review_Recipient__c(Name='Recipient 0',Address__c=UserInfo.getUserEmail()),
+            new DHM_Review_Recipient__c(Name='Recipient 1',Address__c='additional@example.org')
+        };
+        System.assertEquals(2,digest.prepare(groups,Date.today().addDays(-7),Date.today()).size());
+        System.assertEquals(0,Limits.getEmailInvocations());
     }
 }
